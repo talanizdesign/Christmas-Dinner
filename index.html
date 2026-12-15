@@ -146,9 +146,7 @@ body{padding-bottom:20px}
 .walker .wave{opacity:0;transform-box:fill-box;transform-origin:0 100%}
 .walker.waving .wave{opacity:1;animation:wave .5s ease-in-out infinite alternate}
 @keyframes wave{from{transform:rotate(-20deg)}to{transform:rotate(25deg)}}
-.drift{position:fixed;left:0;right:0;bottom:0;height:var(--drift,0px);z-index:3;pointer-events:none;transition:height 2s linear}
-.drift svg{display:block;width:100%;height:100%;fill:light-dark(#FFFFFF,#D3DEEB);filter:drop-shadow(0 -1px 2px rgba(60,80,110,.18))}
-.walker{position:fixed;left:0;bottom:max(6px,calc(var(--drift,0px)*.7));width:120px;height:60px;pointer-events:none;z-index:4;opacity:0;transition:opacity .4s}
+.walker{position:fixed;left:0;bottom:6px;width:120px;height:60px;pointer-events:none;z-index:4;opacity:0;transition:opacity .4s}
 .walker.on{opacity:1}
 .walker .lg{transform-box:fill-box;transform-origin:50% 0}
 .walking .lg1{animation:step .36s infinite alternate}.walking .lg2{animation:step .36s infinite alternate-reverse}
@@ -166,7 +164,6 @@ body{padding-bottom:20px}
 <g class="it" data-c="sides"><path d="M34 41 L45 36.5 L35 38.4 Z" fill="#E07B2A"/><path d="M44.5 36.6 l2-1.6 M44.5 36.6 l2.4 .4" stroke="#5E8C3A" stroke-width=".9"/><circle cx="38.5" cy="34.3" r="3.2" fill="#7A3C6E"/><circle cx="9" cy="32.3" r="2.2" fill="#6E9A4A"/><circle cx="13" cy="32.7" r="2" fill="#7FAE55"/></g>
 <g class="it" data-c="dessert"><g class="jelly"><path d="M20 32.9 Q20 26.5 25 26.5 Q30 26.5 30 32.9 Z" fill="#FFF6DE"/><path d="M21 28.6 Q25 25.6 29 28.6" stroke="#F2C45A" stroke-width="1.7" fill="none"/></g></g>
 <path d="M50 50 Q70 48 87 36" fill="none" stroke="#5A6470" stroke-width="1"/><g transform="translate(82 6)"><g class="lg lg1"><rect x="10" y="34" width="5" height="14" rx="2" fill="#2F3E57"/><rect x="9" y="46" width="7" height="5" rx="2" fill="#23272E"/></g><g class="lg lg2"><rect x="16" y="34" width="5" height="14" rx="2" fill="#2F3E57"/><rect x="15" y="46" width="7" height="5" rx="2" fill="#23272E"/></g><g class="bob"><path d="M6 20 Q6 13 15 13 Q24 13 24 20 L25 37 Q15 40 5 37 Z" fill="#E2B53E"/><path d="M7 15 Q15 20 23 15 Q23 19 15 21 Q7 19 7 15 Z" fill="#F2F4F7"/><circle cx="15" cy="8" r="5.5" fill="#3A2E28"/><circle cx="15" cy="2.6" r="2.6" fill="#3A2E28"/><path d="M6 22 L1 31" stroke="#E2B53E" stroke-width="4" stroke-linecap="round"/><path class="wave" d="M23 21 L29 12" stroke="#E2B53E" stroke-width="4" stroke-linecap="round"/></g></g></svg></div>
-<div class="drift" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 10 V6 Q8 2 16 5 T32 4 T50 5.5 T68 3.5 T84 5 T100 4 V10 Z"/></svg></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <footer class="wrap">Recipes belong to their original authors. Follow the links for the full method.</footer>
 <script>
@@ -182,32 +179,39 @@ const dish=d=>`<article class="dish" id="${d.id}">
 document.getElementById('courses').innerHTML=courses.map((c,i)=>`<section class="course" id="${c.toLowerCase()}"><h2>${c}</h2><div>${dishes.filter(d=>d.course===c).map(dish).join('')}</div></section>`).join('')+'<div class="end-note"><p>Merry Christmas</p></div>';
 const wk=document.getElementById('walker');let idle;
 const secs=[...document.querySelectorAll('.course')];
-const walk=()=>{const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;wk.style.transform=`translateX(${(p*(innerWidth-130)).toFixed(1)}px)`;wk.classList.toggle('on',scrollY>60);
+let wkX=0;const walk=()=>{const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;wkX=p*(innerWidth-130);wk.style.transform=`translateX(${wkX.toFixed(1)}px)`;wk.classList.toggle('on',scrollY>60);
 for(const s of secs){const on=s.getBoundingClientRect().top<innerHeight*0.65;for(const it of wk.querySelectorAll(`[data-c="${s.id}"]`))it.classList.toggle('in',on)}
 wk.classList.toggle('waving',max>0&&p>0.97);
 wk.classList.add('walking');clearTimeout(idle);idle=setTimeout(()=>wk.classList.remove('walking'),180)};
 addEventListener('scroll',walk,{passive:true});addEventListener('resize',walk);walk();
 const cv=document.getElementById('snow'),cx=cv.getContext('2d');
 let W=0,H=0,flakes=[];
+/* Snow that lands builds a pile along the bottom of the screen */
+const CW=4;let G=new Float32Array(0);
+const gAt=x=>{const i=Math.max(0,Math.min(G.length-1,Math.round(x/CW)));return G[i]||0};
+const cap=()=>Math.min(110,H*0.14),base=()=>Math.min(16,H*0.02);
+const deposit=(x,amt,lim)=>{const c=Math.round(x/CW);for(let j=-12;j<=12;j++){const i=c+j;if(i<0||i>=G.length)continue;G[i]=Math.min(lim,G[i]+amt*Math.exp(-(j*j)/40))}};
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const make=y=>({x:Math.random()*W,y:y??Math.random()*H,r:0.8+Math.random()*2.6,v:0.35+Math.random()*0.9,p:Math.random()*6.28,s:0.4+Math.random()*0.8,dx:0,dy:0});
-const size=()=>{const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);const n=Math.min(160,Math.round(W*H/9000));while(flakes.length<n)flakes.push(make());flakes.length=n};
-const draw=()=>{cx.clearRect(0,0,W,H);cx.fillStyle=dark()?'rgba(255,255,255,0.75)':'rgba(150,170,195,0.55)';for(const f of flakes){cx.beginPath();cx.arc(f.x+Math.sin(f.p)*6,f.y,f.r,0,6.283);cx.fill()}};
-const tick=()=>{for(const f of flakes){f.x+=f.dx;f.y+=f.v*f.s+f.r*0.15+f.dy;f.dx*=0.95;f.dy*=0.95;f.p+=0.01*f.s;if(!f.tmp){if(f.x<-12)f.x+=W+24;else if(f.x>W+12)f.x-=W+24}if(f.y>H+5||(f.tmp&&(f.x<-20||f.x>W+20))){if(f.tmp)f.dead=1;else Object.assign(f,make(-5))}}if(flakes.some(f=>f.dead))flakes=flakes.filter(f=>!f.dead);draw();requestAnimationFrame(tick)};
+const size=()=>{const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;{const n=Math.ceil(W/CW)+2,o=G,ng=new Float32Array(n);for(let i=0;i<n;i++)ng[i]=o.length?o[Math.min(o.length-1,Math.round(i*o.length/n))]:0;G=ng}cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);const n=Math.min(160,Math.round(W*H/9000));while(flakes.length<n)flakes.push(make());flakes.length=n};
+const draw=()=>{cx.clearRect(0,0,W,H);cx.fillStyle=dark()?'rgba(255,255,255,0.75)':'rgba(150,170,195,0.55)';for(const f of flakes){cx.beginPath();cx.arc(f.x+Math.sin(f.p)*6,f.y,f.r,0,6.283);cx.fill()}
+  if(G.some(v=>v>0.3)){cx.save();cx.beginPath();cx.moveTo(0,H);cx.lineTo(0,H-G[0]);for(let i=1;i<G.length;i++){const x0=(i-1)*CW,x1=i*CW;cx.quadraticCurveTo(x0,H-G[i-1],(x0+x1)/2,H-(G[i-1]+G[i])/2)}cx.lineTo(W,H-G[G.length-1]);cx.lineTo(W,H);cx.closePath();
+  const gr=cx.createLinearGradient(0,H-cap(),0,H);gr.addColorStop(0,dark()?'#E3EAF3':'#FFFFFF');gr.addColorStop(1,dark()?'#B9C7D8':'#E4ECF5');cx.fillStyle=gr;cx.shadowColor='rgba(40,60,90,0.22)';cx.shadowBlur=8;cx.shadowOffsetY=-1;cx.fill();cx.restore()}};
+const tick=()=>{for(const f of flakes){f.x+=f.dx;f.y+=f.v*f.s+f.r*0.15+f.dy;f.dx*=0.95;f.dy*=0.95;f.p+=0.01*f.s;{const fx=f.x+Math.sin(f.p)*6;if(f.dy>-0.5&&f.y>=H-gAt(fx)-f.r*0.5){if(f.pile)deposit(fx,f.r*2.4,cap());else if(!f.tmp)deposit(fx,f.r*0.03,base());if(f.tmp){f.dead=1;continue}Object.assign(f,make(-5));continue}}if(!f.tmp){if(f.x<-12)f.x+=W+24;else if(f.x>W+12)f.x-=W+24}if(f.y>H+5||(f.tmp&&(f.x<-20||f.x>W+20))){if(f.tmp)f.dead=1;else Object.assign(f,make(-5))}}if(flakes.some(f=>f.dead))flakes=flakes.filter(f=>!f.dead);{const n=G.length,S=0.45;for(let k=0;k<3;k++)for(let i=0;i<n-1;i++){const d=G[i]-G[i+1];if(d>S){const m=(d-S)*0.5;G[i]-=m;G[i+1]+=m}else if(d<-S){const m=(-d-S)*0.5;G[i]+=m;G[i+1]-=m}}for(let i=0;i<n;i++)if(G[i]>base())G[i]-=0.002}
+  wk.style.bottom=Math.max(6,gAt(wkX+100)-3).toFixed(1)+'px';
+  draw();requestAnimationFrame(tick)};
 addEventListener('resize',size);size();still?draw():tick();
 
 /* Surprise: tap the card for a flurry */
 const art=document.querySelector('.art');
-art.addEventListener('click',()=>{art.classList.remove('shake');void art.offsetWidth;art.classList.add('shake');if(still)return;for(let i=0;i<70;i++)flakes.push(Object.assign(make(-Math.random()*H*0.4),{tmp:1,s:1+Math.random()*1.4,r:1.5+Math.random()*3}))});
+art.addEventListener('click',()=>{art.classList.remove('shake');void art.offsetWidth;art.classList.add('shake');if(still)return;for(let i=0;i<150;i++)flakes.push(Object.assign(make(-Math.random()*H*0.5),{tmp:1,pile:1,s:1+Math.random()*1.4,r:1.5+Math.random()*3}))});
 
 /* Surprise: tap anywhere for a gust that scatters the snow */
 addEventListener('click',e=>{if(still||e.target.closest('a,button,.intro,.art')||String(getSelection()).length)return;const X=e.clientX,Y=e.clientY;
   for(const f of flakes){const ax=f.x+Math.sin(f.p)*6-X,ay=f.y-Y,d=Math.hypot(ax,ay);if(d<220&&d>0){const k=(1-d/220)*7;f.dx+=ax/d*k;f.dy+=ay/d*k*0.8}}
   for(let i=0;i<26;i++){const a=Math.random()*6.283,sp=1.5+Math.random()*4.5;flakes.push(Object.assign(make(Y),{x:X,tmp:1,r:0.6+Math.random()*2.2,dx:Math.cos(a)*sp,dy:Math.sin(a)*sp-1.4}))}});
 
-/* Surprise: snow slowly piles up along the bottom */
-if(!still){const t0=Date.now();setInterval(()=>{const h=Math.min(22,(Date.now()-t0)/1000*0.35);document.documentElement.style.setProperty('--drift',h.toFixed(1)+'px')},2000)}
 
 /* The envelope opening */
 const intro=document.getElementById('intro');
