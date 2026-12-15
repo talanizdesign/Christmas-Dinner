@@ -176,7 +176,7 @@ const dish=d=>`<article class="dish" id="${d.id}">
 <a class="go" href="${esc(d.url)}" target="_blank" rel="noopener">${d.kind==='video'?'Watch on YouTube':'Open the full recipe'} <span aria-hidden="true">↗</span></a></div>
 <div class="ing"><h4>Ingredients</h4>${d.ing.length?'<ul>'+d.ing.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':'<p>Ingredient list to follow. Watch the video for now.</p>'}</div>
 </article>`;
-document.getElementById('courses').innerHTML=courses.map((c,i)=>`<section class="course" id="${c.toLowerCase()}"><h2>${c}</h2><div>${dishes.filter(d=>d.course===c).map(dish).join('')}</div></section>`).join('')+'<div class="end-note"><p>Merry Christmas</p></div>';
+document.getElementById('courses').innerHTML=courses.map((c,i)=>`<section class="course" id="${c.toLowerCase()}"><h2>${c}</h2><div>${dishes.filter(d=>d.course===c).map(dish).join('')}</div></section>`).join('')+'<div class="end-note"><p>Feliz Navidad</p></div>';
 const wk=document.getElementById('walker');let idle;
 const secs=[...document.querySelectorAll('.course')];
 let wkX=0;const walk=()=>{const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;wkX=p*(innerWidth-130);wk.style.transform=`translateX(${wkX.toFixed(1)}px)`;wk.classList.toggle('on',scrollY>60);
