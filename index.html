@@ -124,7 +124,7 @@ a{color:inherit}
 @media(min-width:900px){.course>h2{position:sticky;top:32px;align-self:start}}
 .dish{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px clamp(20px,4vw,56px);padding-block:28px;border-top:1px solid var(--rule)}
 .dish:first-child{border-top:0;padding-top:4px}
-.dish h3{font-size:clamp(26px,3vw,36px);line-height:1.1}
+.dish h3{font-size:clamp(26px,3vw,36px);line-height:1.1;margin-bottom:14px}
 .meta{margin:12px 0 18px;font-size:14px;color:var(--soft)}
 .go{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-decoration:none;color:var(--red);border-bottom:1px solid currentColor}
 .go:hover span{transform:translate(3px,-3px)}
@@ -176,7 +176,6 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const courses=["Starter","Main","Sides","Dessert"];
 const dish=d=>`<article class="dish" id="${d.id}">
 <div><h3>${esc(d.name)}</h3>
-<p class="meta">${d.kind==='video'?'Video':'Recipe'} by ${esc(d.src)}${d.note?'<br>'+esc(d.note):''}</p>
 <a class="go" href="${esc(d.url)}" target="_blank" rel="noopener">${d.kind==='video'?'Watch on YouTube':'Open the full recipe'} <span aria-hidden="true">↗</span></a></div>
 <div class="ing"><h4>Ingredients</h4>${d.ing.length?'<ul>'+d.ing.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':'<p>Ingredient list to follow. Watch the video for now.</p>'}</div>
 </article>`;
