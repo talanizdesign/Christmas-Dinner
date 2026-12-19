@@ -11,6 +11,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#EEF3F8,#0E1626);--ink:light-dark(#23314A,#E8EEF6);--soft:light-dark(#5B6880,#A3B0C2);--pine:light-dark(#2C3E5C,#CFE0F5);--red:light-dark(#3D6491,#A8C6E8);--wood:#7A5534;--rule:light-dark(#D6E0EB,#243149)}
 html.locked{overflow:hidden}
+html.fading,html.fading *:not(.scene){transition:color 2.5s ease,background-color 2.5s ease,border-color 2.5s ease,fill 2.5s ease!important}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -266,7 +267,7 @@ addEventListener('click',e=>{if(still||e.target.closest('a,button,.intro,.art,.g
 for(const el of scene.querySelectorAll('[data-mask]')){el.style.webkitMaskImage=el.style.maskImage=`url(${art.src})`}
 const nightBtn=document.getElementById('nightBtn');let override=null,curD=0;
 const autoD=()=>{const n=new Date(),h=n.getHours()+n.getMinutes()/60;if(h<7)return 1;if(h<8.5)return 1-(h-7)/1.5;if(h<15.5)return 0;if(h<17)return (h-15.5)/1.5;return 1};
-const applyD=()=>{curD=override??autoD();scene.style.setProperty('--d',curD.toFixed(3));nightBtn.innerHTML=curD>0.5?'<span aria-hidden="true">☀</span> Back to daytime':'<span aria-hidden="true">☾</span> Wait for evening'};
+let themeSet=false;const applyD=()=>{curD=override??autoD();{const want=curD>0.5?'dark':'light',root=document.documentElement;if(root.dataset.theme!==want){if(themeSet&&!still){root.classList.add('fading');clearTimeout(applyD.t);applyD.t=setTimeout(()=>root.classList.remove('fading'),2600)}root.dataset.theme=want}themeSet=true}scene.style.setProperty('--d',curD.toFixed(3));nightBtn.innerHTML=curD>0.5?'<span aria-hidden="true">☀</span> Back to daytime':'<span aria-hidden="true">☾</span> Wait for evening'};
 nightBtn.addEventListener('click',()=>{override=curD>0.5?0:1;applyD()});
 requestAnimationFrame(()=>requestAnimationFrame(applyD));setInterval(()=>{if(override===null)applyD()},60000);
 
