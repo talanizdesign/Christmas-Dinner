@@ -172,7 +172,7 @@ body{padding-bottom:20px}
 .walking .bob{animation:bob .36s infinite alternate}
 @keyframes step{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @keyframes bob{to{transform:translateY(-1.5px)}}
-.end-note{text-align:center;padding-top:48px}
+.end-note{text-align:center;padding:48px 0 clamp(56px,8vw,96px)}
 .music{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .music:hover,.music[aria-pressed=true]{color:var(--ink)}
 .music[aria-pressed=true] span{display:inline-block;animation:note 1s ease-in-out infinite alternate}
